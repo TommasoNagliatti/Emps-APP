@@ -13,6 +13,11 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 
+import {
+  conectarCarregador,
+  aprovarPagamento
+} from "./services/api";
+
 const USER = "#usuario1";
 
 const chargers = [
@@ -61,12 +66,26 @@ export default function App() {
     return "Carregadores GoodWe disponíveis";
   }, [paid, selectedCharger]);
 
-  function connectCharger(charger) {
-    const randomSession = scenarios[Math.floor(Math.random() * scenarios.length)];
-    setSelectedCharger(charger);
-    setSession(randomSession);
-    setPaid(false);
+  async function connectCharger(charger) {
+  const randomSession =
+    scenarios[Math.floor(Math.random() * scenarios.length)];
+
+  setSelectedCharger(charger);
+  setSession(randomSession);
+  setPaid(false);
+
+  try {
+    const resposta = await conectarCarregador(
+  USER,
+  charger.name,
+  randomSession
+);
+
+    console.log("API:", resposta);
+  } catch (erro) {
+    console.log("Erro API:", erro);
   }
+}
 
   function resetFlow() {
     setSelectedCharger(null);
@@ -74,10 +93,20 @@ export default function App() {
     setPaid(false);
   }
 
-  function simulatePayment() {
-    // Pagamento simulado para esta Sprint, sem gateway real.
-    setPaid(true);
+  async function simulatePayment() {
+  setPaid(true);
+
+  try {
+    const resposta = await aprovarPagamento(
+      USER,
+      selectedCharger.name
+    );
+
+    console.log("Pagamento:", resposta);
+  } catch (erro) {
+    console.log("Erro pagamento:", erro);
   }
+}
 
   return (
     <SafeAreaView style={styles.safeArea}>
